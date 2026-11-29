@@ -434,10 +434,21 @@ if [[ -n "$MAINSHOCK" ]]; then
     NB_MAIN="$EQDIR/pipeline/notebooks/03_results_${SLUG}_main.ipynb"
     DTCC_DIR="$EQDIR/pipeline/runs/${SLUG}/2.HypoDD/02.dt.cc"
 
-    # snapshot the untreated dt.cc + duplicate the default notebook
-    cp "$DTCC_DIR/hypoDD.reloc" "$DTCC_DIR/hypoDD.reloc.untreated"
+    # snapshot the untreated dt.cc + duplicate the default notebook. Only the first pass
+    # snapshots: a repeated --mainshock run would otherwise overwrite the untreated copy
+    # with the treated result.
+    [[ -f "$DTCC_DIR/hypoDD.reloc.untreated" ]] || cp "$DTCC_DIR/hypoDD.reloc" "$DTCC_DIR/hypoDD.reloc.untreated"
+    # The location-bootstrap cache is keyed to the event set, not to the dt.cc data, so the
+    # treated run would silently reuse the untreated error bars. Keep them as .untreated and
+    # remove them; they are recomputed after the treated dtcc below.
+    for f in bootstrap_errors.csv bootstrap_samples.npz; do
+        if [[ -f "$DTCC_DIR/$f" ]]; then
+            [[ -f "$DTCC_DIR/$f.untreated" ]] || cp "$DTCC_DIR/$f" "$DTCC_DIR/$f.untreated"
+            rm -f "$DTCC_DIR/$f"
+        fi
+    done
     cp "$NB_DEFAULT" "$NB_MAIN"
-    ok "snapshot saved (.untreated + ${SLUG}_main.ipynb)"
+    ok "snapshot saved (.untreated reloc + bootstrap, ${SLUG}_main.ipynb)"
 
     # patch the cluster .py to add mainshock_event_id + xcorr_pair_overrides (idempotent)
     "$PY" - "$CLUSTER_PY" "$MAINSHOCK" <<'PY'
@@ -453,8 +464,9 @@ if "xcorr_pair_overrides" not in src:
         "\n\nfrom dataclasses import replace\n"
         f'CONFIG = replace(CONFIG, xcorr_pair_overrides={{\n'
         f'    frozenset({{"{eid}"}}): dict(pre=0.05, post=0.05, bandpass=(1, 40)),\n'
-        "}})\n"
+        "})\n"
     )
+compile(src, path, "exec")  # refuse to write a cluster module that no longer parses
 open(path, "w").write(src)
 print("patched", path)
 PY
@@ -463,6 +475,9 @@ PY
     hdr "re-running xcorr → dtcc with mainshock treatment"
     PYTHONPATH="$EQDIR" taskset -c 0-7 "$PY" -m pipeline.cli.run_pipeline \
         --cluster "$SLUG" --picker "$PICKER" --stage-from xcorr --through dtcc \
+        2>&1 | tee -a "$LOG"
+    # bootstrap error bars for the treated dt.cc (outside the notebook, as in the default pass)
+    PYTHONPATH="$EQDIR" "$PY" -c "from pocketquake.orchestrate import _precompute_bootstraps as p; p('$SLUG', ${CORES:-None})" \
         2>&1 | tee -a "$LOG"
 
     # add a header to the _main notebook + clear stale outputs, then execute it

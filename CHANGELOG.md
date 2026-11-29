@@ -3,6 +3,23 @@
 Versioning follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`).
 The single source of truth is `pocketquake.__version__`; `pyproject.toml` reads it via setuptools dynamic.
 
+## 1.18.2 — 2026-11-29
+
+**Fixed** (`--mainshock` / `--mainshock-only`)
+- **The mainshock pass no longer breaks the cluster module.** Its patch closed the added
+  `xcorr_pair_overrides` block with `}})`, so every run stopped with a SyntaxError in
+  `pipeline/clusters/<slug>.py`. The patch now writes `})` and checks that the module still parses
+  before saving it (`tests/test_mainshock_patch.py`). Clusters already patched need that one line
+  corrected by hand.
+- **Treated runs get their own error bars.** The pass re-runs xcorr → dtcc in place in `02.dt.cc`,
+  but the location-bootstrap cache is keyed to the event set, not to the dt.cc data, so the `_main`
+  notebook reused the untreated error bars. The untreated `bootstrap_errors.csv` and
+  `bootstrap_samples.npz` are now kept as `.untreated` copies, and the bootstrap is recomputed for
+  the treated dt.cc before the notebook runs (honouring `--cores`).
+- A repeated `--mainshock` run no longer overwrites `hypoDD.reloc.untreated` with the treated result:
+  the `.untreated` snapshots are taken on the first pass only.
+- Found on the Daejeon-south swarm (2026-03, six events ML 0.7–1.2).
+
 ## 1.18.1 — 2026-11-29
 
 **Fixed**
