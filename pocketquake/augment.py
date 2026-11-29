@@ -32,6 +32,7 @@ from __future__ import annotations
 import os
 import sys
 import shutil
+import time
 from dataclasses import dataclass, field, replace as dc_replace
 from datetime import datetime
 from glob import glob
@@ -192,6 +193,13 @@ def _download_new(cfg, cluster: str, subset_csv: str, fetcher=None) -> None:
         _download_necis(subset_csv, os.path.join(src_root, "kma_waveforms"), kigam=kigam)
 
 
+def pair_counts(pair_dir: str, since: float) -> tuple[int, int]:
+    """(pair files older than `since`, all pair files) in a dt.cc pair folder: the pairs a resumed
+    cross-correlation reused, and the full set after it."""
+    files = glob(os.path.join(pair_dir, "dt.cc_*"))
+    return sum(os.path.getmtime(f) < since for f in files), len(files)
+
+
 # --------------------------------------------------------------- the driver
 def augment_cluster(catalog_csv: str, cluster: str, *,
                     picker: str = "phasenet_plus",
@@ -211,9 +219,15 @@ def augment_cluster(catalog_csv: str, cluster: str, *,
     _preflight(cfg, cluster, velmodel, picker)
 
     # 1-3. snapshot + diff
-    snapshot = paug.sum_snapshot(cfg)
+    snapshot = paug.sum_snapshot(cfg)                  # the cluster's own velocity models
+    if velmodel not in snapshot:
+        snapshot.update(paug.sum_snapshot(cfg, velmodels=(velmodel,)))
     plan = plan_augment(cfg, catalog_csv)
     n_old, n_new = len(plan.existing_ids), len(plan.new_ids)
+    if n_old and not snapshot[velmodel]:
+        raise SystemExit(f"[augment] no pre-augment HYPOINVERSE solutions for '{velmodel}' "
+                         f"({pcfg.sum_file(cfg, velmodel)}): the existing events could not be "
+                         f"checked after re-location; refusing")
     print(f"[augment] {cluster}: {n_old} existing events, {n_new} new, "
           f"{len(plan.missing_ids)} missing from the new catalog")
     if plan.missing_ids:
@@ -287,14 +301,15 @@ def augment_cluster(catalog_csv: str, cluster: str, *,
     for p in paug.clear_bootstrap_caches(cfg):
         print(f"[augment] cleared stale bootstrap cache {p}")
 
-    # 11. dt.cc chain with pair reuse
-    pre_pairs = len(glob(os.path.join(pcfg.dtcc_dir(cfg), "dt.cc_P", "dt.cc_P_*")))
+    # 11. dt.cc chain with pair reuse (a pair file older than this stage was reused; the stage
+    # may invalidate cached pairs, e.g. when the cross-correlation settings changed)
+    t_xcorr = time.time()
     extra = ["--arc-velmodel", velmodel, "--xcorr-resume"]
     if cores is not None:
         extra += ["--cores", str(cores)]
     _run_eqcycle_stage(cluster, stage_from="rereference", through="dtcc",
                        picker=picker, extra=extra)
-    post_pairs = len(glob(os.path.join(pcfg.dtcc_dir(cfg), "dt.cc_P", "dt.cc_P_*")))
+    pairs_reused, post_pairs = pair_counts(os.path.join(pcfg.dtcc_dir(cfg), "dt.cc_P"), t_xcorr)
 
     # 12. tail: focal mechanisms + results notebook + PDF report (full cluster)
     if run_focal_mechanism:
@@ -318,9 +333,11 @@ def augment_cluster(catalog_csv: str, cluster: str, *,
     print(f"  events:      {n_old} reused + {n_new} added = {total}"
           + (f"  ({len(pending)} pending — not served yet, re-run to retry)" if pending else ""))
     print(f"  picks:       {n_old} reused (never re-picked)")
-    print(f"  xcorr pairs: {pre_pairs} reused + {post_pairs - pre_pairs} computed "
+    print(f"  xcorr pairs: {pairs_reused} reused + {post_pairs - pairs_reused} computed "
           f"= {post_pairs} (full set C({total},2) = {total * (total - 1) // 2})")
     for vm, eids in moved.items():
-        print(f"  {vm} .sum:  existing rows reproduced {n_old - len(eids)}/{n_old}")
+        n_vm = len(snapshot.get(vm, {}))
+        if n_vm:                                         # a model without a pre-augment .sum was not checked
+            print(f"  {vm} .sum:  existing rows reproduced {n_vm - len(eids)}/{n_vm}")
     return dict(new_events=available, pending=pending, notebook=nb_path,
-                pairs_reused=pre_pairs, pairs_computed=post_pairs - pre_pairs, moved=moved)
+                pairs_reused=pairs_reused, pairs_computed=post_pairs - pairs_reused, moved=moved)

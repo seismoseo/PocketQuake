@@ -3,6 +3,23 @@
 Versioning follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`).
 The single source of truth is `pocketquake.__version__`; `pyproject.toml` reads it via setuptools dynamic.
 
+## Unreleased
+
+**Fixed** (`--augment`, found on the Manhattan Beach 2026 augmentation with PocketQuake-global)
+- **The check of existing HYPOINVERSE solutions now uses the cluster's own velocity models.** The
+  pre-augment snapshot was taken for the Korean models (kim1983, kim2011) whatever the cluster used.
+  For any other cluster it compared nothing ("0/0"), so an existing event whose origin moved would
+  have kept stale dt.cc pairs. The pipeline now defaults to `cfg.velocity_models`, keeping the
+  Korean pair for legacy clusters that name none (korea-cluster-relocation 741b85c). The augment
+  also refuses to proceed when the relocation model has no pre-augment `.sum`. It reports
+  "existing rows reproduced" only for the models it checked. Before, it printed 85/85 after
+  checking nothing.
+- **The summary's pair counts are measured, not inferred.** A pair counts as reused if its file is
+  older than the cross-correlation stage. Before, the summary counted the cached pair files before
+  the stage, which can invalidate them all: Manhattan Beach printed "3570 reused" although all
+  6,670 pairs were recomputed (the onset-window list had grown). `pair_counts`,
+  `tests/test_augment_checks.py`.
+
 ## 1.18.2 — 2026-11-29
 
 **Fixed** (`--mainshock` / `--mainshock-only`)
