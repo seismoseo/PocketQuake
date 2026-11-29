@@ -67,7 +67,7 @@ def _execute_notebook(path: str, timeout: int = 3600) -> None:
           f"--ExecutePreprocessor.timeout={timeout}", path])
 
 
-def _precompute_bootstraps(cluster: str) -> None:
+def _precompute_bootstraps(cluster: str, cores: int | None = None) -> None:
     """Compute the notebook's 1000-replica location-uncertainty bootstraps (dt.ct + dt.cc)
     BEFORE executing the notebook, where no nbconvert per-cell timeout applies.
 
@@ -76,6 +76,9 @@ def _precompute_bootstraps(cluster: str) -> None:
     in-cell bootstrap past nbconvert's 3600 s per-cell timeout and fail the whole run
     (observed: 41-event SVD replicas at ~2.5 min each under load). Failure-safe: on any
     error here the notebook simply computes in-cell as before.
+
+    `cores` caps the replica workers like `--cores` caps the xcorr workers; None keeps the
+    cluster's `cfg.num_cores` (typically 10).
 
     N_BOOT / BOOT_SEED live in the notebook TEMPLATE (they are params of the generated
     notebook, not module attributes), so they are parsed out of it — that keeps the
@@ -95,7 +98,7 @@ def _precompute_bootstraps(cluster: str) -> None:
             from pipeline.core import hypodd as _backend
         for br in ("dtct", "dtcc"):
             t0 = time.time()
-            _backend.bootstrap_relocation(cfg, branch=br, n=n_boot, seed=boot_seed)
+            _backend.bootstrap_relocation(cfg, branch=br, n=n_boot, seed=boot_seed, cores=cores)
             print(f"[pocketquake] bootstrap[{br}]: cached for the notebook "
                   f"({time.time() - t0:.0f}s)", flush=True)
     except Exception as e:  # noqa: BLE001 — the notebook can still compute in-cell
@@ -357,7 +360,7 @@ def orchestrate(catalog_csv: str, cluster: str, epicenter: tuple[float, float],
     # notebook is guaranteed to FileNotFoundError on Yeongyang.sum / etc.)
     if not skip_pipeline:
         print("\n[pocketquake] precomputing the bootstrap error bars (outside the notebook)")
-        _precompute_bootstraps(cluster)
+        _precompute_bootstraps(cluster, cores=cores)
         print("\n[pocketquake] generating + executing the results notebook")
         nb_path = build_results_nb.build(cluster, velmodel=velmodel)
         _execute_notebook(nb_path)
@@ -448,8 +451,9 @@ def main(argv: list[str] | None = None) -> None:
                          "events with UTC origin ≥ this date skip STP and go straight to NECIS. "
                          "Omit to use try-STP-first with NECIS fallback for every event.")
     ap.add_argument("--cores", type=int, default=None,
-                    help="Worker cap for the eq-cycle xcorr stage. Forwarded as `--cores N` to "
-                         "`pipeline.cli.run_pipeline`, which uses a ProcessPoolExecutor capped at "
+                    help="Worker cap for the eq-cycle xcorr stage and the location bootstrap. "
+                         "Forwarded as `--cores N` to `pipeline.cli.run_pipeline`, which uses a "
+                         "ProcessPoolExecutor capped at "
                          "min(N, |sched_getaffinity|). Default (None) → uses each cluster's "
                          "`cfg.num_cores` (typically 10). Set lower on memory-constrained boxes "
                          "(observed: ~24 GB / worker on Yeoncheon's dt.cc xcorr).")

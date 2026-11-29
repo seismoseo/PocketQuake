@@ -3,6 +3,14 @@
 Versioning follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`).
 The single source of truth is `pocketquake.__version__`; `pyproject.toml` reads it via setuptools dynamic.
 
+## 1.18.1 — unreleased
+
+**Fixed**
+- `--cores` now caps the location bootstrap (`_precompute_bootstraps`, run before the results notebook)
+  as well as the cross-correlation. Before, the bootstrap always took the cluster's `num_cores`
+  (10 by default) and ignored `--cores`; found on the Manhattan Beach 2026 run (PocketQuake-global,
+  `--cores 2`). The replicas are seeded by their index, so only the wall time changes.
+
 ## 1.18.0 — 2026-11-28
 
 **Added** (`external/korea-cluster-relocation` → 99b1b2d, the merge of its pull request #4)
