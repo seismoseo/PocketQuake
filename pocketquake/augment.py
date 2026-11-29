@@ -305,7 +305,7 @@ def augment_cluster(catalog_csv: str, cluster: str, *,
     # it on a big cluster / loaded box)
     print("\n[augment] precomputing the bootstrap error bars (outside the notebook)")
     from pocketquake.orchestrate import _precompute_bootstraps
-    _precompute_bootstraps(cluster)
+    _precompute_bootstraps(cluster, cores=cores)
     print("\n[augment] generating + executing the results notebook")
     nb_path = build_results_nb.build(cluster, velmodel=velmodel)
     _execute_notebook(nb_path)
