@@ -3,7 +3,7 @@
 Versioning follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`).
 The single source of truth is `pocketquake.__version__`; `pyproject.toml` reads it via setuptools dynamic.
 
-## 1.18.1 — unreleased
+## 1.18.1 — 2026-11-29
 
 **Fixed**
 - `--cores` now caps the location bootstrap (`_precompute_bootstraps`, run before the results notebook)
