@@ -5,6 +5,14 @@ The single source of truth is `pocketquake.__version__`; `pyproject.toml` reads 
 
 ## Unreleased
 
+**Fixed** (focal mechanisms, found on the Redwood Valley 2026 sequence with PocketQuake-global)
+- **An event without a magnitude no longer stops SKHASH for every event.** SKHASH refuses its whole
+  input when any value is empty. A catalog event listed with a blank magnitude (ComCat nc75383741)
+  passed NaN into SKHASH's catalog file, so the mechanisms of all events, and the steps after them,
+  did not run. Such events now get the 0.0 placeholder that events missing from the catalog already
+  got, and the stage prints which ones (korea-cluster-relocation 2ab468a). SKHASH does not use the
+  magnitude for the mechanisms.
+
 **Fixed** (`--augment`, found on the Manhattan Beach 2026 augmentation with PocketQuake-global)
 - **The check of existing HYPOINVERSE solutions now uses the cluster's own velocity models.** The
   pre-augment snapshot was taken for the Korean models (kim1983, kim2011) whatever the cluster used.
