@@ -1,0 +1,9 @@
+{
+  "source": "KMA NECIS domestic earthquake list (https://necis.kma.go.kr, earthquake_event_map.do)",
+  "fetched": "2026-11-07 16:59 KST, with necis-downloader's fetch_event_catalog.py (1978 to 6 November 2026)",
+  "selection": "The KMA events at 34.99-35.01 N, 127.71-127.73 E from July 2021 to February 2026 (KST): six in July-August 2021 and five in January-February 2026. KMA lists one more event at the same place since (NECIS 2026004479, 27 May 2026 KST, ML 1.6), not included. Two 2023 events within 0.06 deg (2023003115, 22 km deep; 2023003723, 3 km to the west and 7 km deep) are not part of the sequence.",
+  "columns": "necis_id, origin_kst, origin_utc, magnitude (ML), depth_km, latitude, longitude, event_type (KMA's class: natural = ML >= 2, micro = below)",
+  "file": "kma_events.csv",
+  "sha256": "9bf648070d5418590258e911c3f58970072de11be29609ec34860cdde567f787",
+  "derived": "gwangyang2021_catalog.csv: the PocketQuake input (KST origin times, as KMA lists them)"
+}

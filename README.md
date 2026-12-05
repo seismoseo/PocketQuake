@@ -6,7 +6,7 @@
 
 ![Chungju Feb 2025 — 4-event time-lapse animation in the fault frame](examples/chungju/figures/00_seismicity_animation.gif)
 
-*The PocketQuake output for the 4-event [Chungju Feb 2025 sequence](examples/chungju/README.md) — a cumulative time-lapse animation in the same 2×2 fault-frame layout as `viz.fault_sections`: events appear in chronological order on top of the focal-mechanism beachball (A grade, near-vertical N–S right-lateral strike-slip). **One command from a 4-line CSV to this animation + the rest of the [results notebook](external/korea-cluster-relocation/pipeline/notebooks/03_results_chungju.ipynb): `./pocketquake.sh examples/chungju/chungju_catalog.csv chungju --fg`** (~15 min wall-clock).*
+*The PocketQuake output for the 4-event [Chungju Feb 2025 sequence](examples/chungju/README.md) — a cumulative time-lapse animation in the same 2×2 fault-frame layout as `viz.fault_sections`: events appear in chronological order on top of the focal-mechanism beachball (near-vertical strike-slip; the events follow its WNW plane, see the [Chungju 2025 example](https://pocketquake.readthedocs.io/en/latest/examples/chungju2025/)). **One command from a 4-line CSV to this animation + the rest of the [results notebook](external/korea-cluster-relocation/pipeline/notebooks/03_results_chungju.ipynb): `./pocketquake.sh examples/chungju/chungju_catalog.csv chungju --fg`** (~15 min wall-clock).*
 
 PocketQuake glues two existing projects:
 
@@ -52,12 +52,16 @@ canonical PocketQuake example — small enough to run quickly (~15 min wall-cloc
 and dense enough to exercise every stage of the pipeline:
 
 - **Locations** (HypoInverse, kim1983): 4 events at (37.142, 127.760), depths 7.3 → 10.2 km,
-  RMS 0.22 – 0.28 s, ERH 0.2 km — all grade B.
-- **Relative relocation** (dt.cc): cluster tightens to ±100 m around (37.142, 127.759, 7.2 km).
-- **Focal mechanisms** (SKHASH): the M3.1 mainshock + two aftershocks are grade A/B
-  near-vertical strike-slip (strike ≈ 200°, dip 84–87°, rake near ±180°); the smallest M1.6
-  drops to grade C with 13.5% polarity misfit (visible in the custom beachball as off-quadrant
-  triangles).
+  RMS 0.22 – 0.28 s.
+- **Relative relocation** (dt.cc): the four events lie within 270 m of each other at 8.2–8.4 km depth; median
+  95 % errors 5, 7 and 20 m (east, north, depth).
+- **Focal mechanisms** (SKHASH, first-motion polarities only since v1.19.0): the M3.1 is grade B strike-slip
+  (204.5/88.2/−177, 68 polarities), 12° from KMA's and 19° from KIGAM's solution; the three later events are
+  grades B, C and D with the same mechanism.
+
+These are the numbers of the v1.19.0 reference run, with the M3.1's onset window (`--mainshock`):
+[examples/chungju2025.sh](examples/chungju2025.sh) and the
+[Chungju 2025 example](https://pocketquake.readthedocs.io/en/latest/examples/chungju2025/) in the documentation.
 
 The `03_results_chungju.ipynb` showcases every PocketQuake visual: catalog map, depth
 sections, distance record sections (Z traces ordered by hypocentral distance, P/S picks

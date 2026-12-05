@@ -1,0 +1,3 @@
+source,reference,method,origin_utc,latitude,longitude,depth_km,ml,mw,strike1,dip1,rake1,strike2,dip2,rake2
+KMA,"KMA, 2025 annual earthquake report (Jijin Yeonbo 2025), event 2025-07",first-motion fault-plane solution,2025-02-06T17:35:34Z,37.142,127.759,9.0,3.1,,119,81,8,28,82,171
+KIGAM,"KIGAM, 2025 earthquake report KEMS-2025-007",TDMT moment tensor,2025-02-06T17:35:34.837Z,37.1349,127.7605,8.7,3.4,3.4,298,88,-16,28,74,-178

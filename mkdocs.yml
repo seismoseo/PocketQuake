@@ -4,7 +4,7 @@ site_url: https://pocketquake.readthedocs.io/
 repo_url: https://github.com/seismoseo/PocketQuake
 repo_name: seismoseo/PocketQuake
 edit_uri: edit/main/docs/
-copyright: PocketQuake v1.17.0 &middot; Made by Min-Seong Seo / SGTL, SNU
+copyright: PocketQuake v1.19.0 &middot; Made by Min-Seong Seo / SGTL, SNU
 
 theme:
   name: material
@@ -56,6 +56,10 @@ nav:
   - External tools: EXTERNAL_TOOLS.md
   - Python backend: python-backend.md
   - Workflow: workflow.md
+  - Examples:
+      - examples/index.md
+      - Chungju 2025: examples/chungju2025.md
+      - Gwangyang 2021: examples/gwangyang2021.md
   - Troubleshooting: TROUBLESHOOTING.md
 
 validation:

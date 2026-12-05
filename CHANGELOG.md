@@ -3,6 +3,18 @@
 Versioning follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`).
 The single source of truth is `pocketquake.__version__`; `pyproject.toml` reads it via setuptools dynamic.
 
+## Unreleased
+
+**Added** (documentation)
+- **Examples in the documentation** (Examples in the site's navigation): two Korean sequences, each run end to end
+  from KMA's catalog and KMA's NECIS event waveforms, with a page, an interactive 3-D view, figures and the
+  relocated catalog as one CSV. **Chungju 2025**: the ML 3.1 and three later events; the mechanism of the ML 3.1
+  against KMA's and KIGAM's published ones (12° and 19°). **Gwangyang 2021**: six events in 2021 and five in 2026
+  on one 150-m line, the first 2026 events within 10 m of the 2021 ML 2.2. Each example has `examples/<name>.sh`
+  with every setting (a dry run unless given `apply`), KMA's catalog rows with their NECIS IDs, `reference.json`,
+  `check.py` (your run's numbers beside the reference values), `figure.py` and a notebook executed on the
+  reference run. The README's Chungju numbers are now those of this reference run.
+
 ## 1.19.0 — 2026-12-05
 
 **Changed** (`external/korea-cluster-relocation` → 2df962e)

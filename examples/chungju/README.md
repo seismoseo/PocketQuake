@@ -1,5 +1,10 @@
 # Chungju (Feb 2025) — the headline PocketQuake example
 
+> **The current reference run of this sequence is the [Chungju 2025 example](https://pocketquake.readthedocs.io/en/latest/examples/chungju2025/)**
+> (PocketQuake v1.19.0, [`examples/chungju2025.sh`](../chungju2025.sh)): mechanisms from first-motion polarities only,
+> the ML 3.1 grade B, and the events following its WNW nodal plane. This walkthrough shows an earlier run
+> (v1.0–v1.4, with S/P amplitude ratios in the mechanisms); its numbers are those of that run.
+
 A 4-event sequence in Chungju, central Korea (37.14°N, 127.76°E) from 6–8 February 2025. The
 M3.1 mainshock was the largest local event of the season and was felt across the city;
 the three M1.4–1.6 aftershocks followed in the next ~38 hours. Small enough to run the full

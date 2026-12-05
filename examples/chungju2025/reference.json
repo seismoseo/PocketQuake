@@ -1,0 +1,181 @@
+{
+ "picks": {
+  "P": 213,
+  "S": 210,
+  "stations_with_picks": 72
+ },
+ "located": {
+  "events": 4,
+  "hypoinverse": 4,
+  "hypoinverse_median_rms_s": 0.255,
+  "hypodd_dtct": 4,
+  "hypodd_dtcc": 4,
+  "dtct_err95_median_m": [
+   21,
+   24,
+   50
+  ],
+  "dtcc_err95_median_m": [
+   5,
+   7,
+   20
+  ]
+ },
+ "vs_kma": {
+  "dtcc_median_offset_east_north_down_m": [
+   11,
+   338,
+   1223
+  ],
+  "note": "KMA lists latitude and longitude to 0.01 deg (about 1 km) and depth to 1 km"
+ },
+ "mainshock": {
+  "event": "20250206173534",
+  "magnitude": 3.1,
+  "dtcc_cc_p_s": [
+   31,
+   18
+  ],
+  "dtcc_err95_m": [
+   44,
+   40,
+   65
+  ],
+  "without_onset_window_cc_p_s": [
+   73,
+   61
+  ],
+  "without_onset_window_err95_m": [
+   5,
+   4,
+   20
+  ],
+  "onset_window_moves_it_east_north_down_m": [
+   -48,
+   55,
+   143
+  ],
+  "onset_window_moves_it_m": 160
+ },
+ "mechanisms": {
+  "events": 4,
+  "quality": {
+   "A": 0,
+   "B": 2,
+   "C": 1,
+   "D": 1
+  },
+  "events_with_more_than_one_solution": 0,
+  "sp_ratios_used": 0,
+  "ml31": {
+   "strike_dip_rake": [
+    204.5,
+    88.2,
+    -177.0
+   ],
+   "auxiliary": [
+    114.4,
+    87.0,
+    -1.8
+   ],
+   "quality": "B",
+   "polarities": 68,
+   "polarity_misfit_pct": 2.5,
+   "kagan_to_kma_deg": 12.0,
+   "kagan_to_kigam_deg": 18.8,
+   "kma_to_kigam_deg": 13.7
+  },
+  "kagan_to_the_ml31_deg": {
+   "20250206175438": 8.0,
+   "20250206184904": 15.0,
+   "20250208011323": 6.2
+  }
+ },
+ "aftershocks_from_the_ml31": {
+  "20250206175438": {
+   "distance_m": [
+    84,
+    78,
+    176
+   ],
+   "horizontal_m": [
+    83,
+    73,
+    171
+   ],
+   "deeper_m": [
+    -11,
+    -29,
+    108
+   ]
+  },
+  "20250206184904": {
+   "distance_m": [
+    218,
+    122,
+    227
+   ],
+   "horizontal_m": [
+    144,
+    56,
+    152
+   ],
+   "deeper_m": [
+    -164,
+    -183,
+    -38
+   ]
+  },
+  "20250208011323": {
+   "distance_m": [
+    127,
+    74,
+    197
+   ],
+   "horizontal_m": [
+    75,
+    65,
+    165
+   ],
+   "deeper_m": [
+    -102,
+    -130,
+    16
+   ]
+  }
+ },
+ "planes": {
+  "others_from_planes_through_the_ml31_m": {
+   "204.5/88.2": [
+    78,
+    69,
+    165
+   ],
+   "114.4/87": [
+    29,
+    4,
+    47
+   ]
+  },
+  "fitted_through_all_four": {
+   "strike_dip": [
+    297,
+    80
+   ],
+   "rms_spread_m": [
+    100.7,
+    44.9,
+    12.2
+   ],
+   "angle_to_planes_deg": [
+    87.9,
+    13.3
+   ]
+  },
+  "long_axis_azimuth_plunge_rms_m": [
+   124,
+   35,
+   100.7
+  ]
+ }
+}
