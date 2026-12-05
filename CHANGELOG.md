@@ -3,7 +3,14 @@
 Versioning follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`).
 The single source of truth is `pocketquake.__version__`; `pyproject.toml` reads it via setuptools dynamic.
 
-## Unreleased
+## 1.19.1 — 2026-12-05
+
+**Fixed** (`--mainshock`, found while making the documentation examples)
+- **The mainshock pass now uses the run's velocity model and worker cap.** It re-ran the cross-correlation
+  and the dt.cc relocation without `--arc-velmodel`, so with `--velmodel kim2011` the treated pass used the
+  cluster's first model (kim1983) for the origins it correlates around, unlike the default pass; and it ignored
+  `--cores`. Runs with the default kim1983 are unaffected apart from the worker count. A test checks both
+  options are passed on.
 
 **Added** (documentation)
 - **Examples in the documentation** (Examples in the site's navigation): two Korean sequences, each run end to end

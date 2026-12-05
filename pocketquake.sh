@@ -473,8 +473,11 @@ PY
 
     # re-run xcorr → dtcc only (everything upstream is unchanged)
     hdr "re-running xcorr → dtcc with mainshock treatment"
-    PYTHONPATH="$EQDIR" taskset -c 0-7 "$PY" -m pipeline.cli.run_pipeline \
-        --cluster "$SLUG" --picker "$PICKER" --stage-from xcorr --through dtcc \
+    # same velocity model and worker cap as the default pass (before v1.19.1 this pass used the cluster's first
+    # model, kim1983, even with --velmodel kim2011, and ignored --cores)
+    MS_CMD=(--cluster "$SLUG" --picker "$PICKER" --stage-from xcorr --through dtcc --arc-velmodel "$VELMODEL")
+    [[ -n "$CORES" ]] && MS_CMD+=(--cores "$CORES")
+    PYTHONPATH="$EQDIR" taskset -c 0-7 "$PY" -m pipeline.cli.run_pipeline "${MS_CMD[@]}" \
         2>&1 | tee -a "$LOG"
     # bootstrap error bars for the treated dt.cc (outside the notebook, as in the default pass)
     PYTHONPATH="$EQDIR" "$PY" -c "from pocketquake.orchestrate import _precompute_bootstraps as p; p('$SLUG', ${CORES:-None})" \

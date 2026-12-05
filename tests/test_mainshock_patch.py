@@ -29,3 +29,16 @@ def test_mainshock_patch_writes_a_valid_module(tmp_path):
     assert src.count("xcorr_pair_overrides") == 1
     assert src.count('mainshock_event_id="20260320002638"') == 1
     assert 'frozenset({"20260320002638"}): dict(pre=0.05, post=0.05, bandpass=(1, 40))' in src
+
+
+def test_mainshock_pass_keeps_velmodel_and_cores():
+    """The treated xcorr -> dtcc re-run must use the run's velocity model and worker cap.
+
+    Before v1.19.1 it called run_pipeline without --arc-velmodel (so the cluster's first model, kim1983, even
+    with --velmodel kim2011) and without --cores."""
+    sh = (ROOT / "pocketquake.sh").read_text()
+    m = re.search(r'MS_CMD=\((.*?)\)\n(.*?)\n.*?run_pipeline "\$\{MS_CMD\[@\]\}"', sh, re.S)
+    assert m, "mainshock-pass run_pipeline command not found"
+    assert '--stage-from xcorr --through dtcc' in m.group(1)
+    assert '--arc-velmodel "$VELMODEL"' in m.group(1)
+    assert 'MS_CMD+=(--cores "$CORES")' in m.group(2)
