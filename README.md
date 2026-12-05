@@ -62,7 +62,7 @@ and dense enough to exercise every stage of the pipeline:
 The `03_results_chungju.ipynb` showcases every PocketQuake visual: catalog map, depth
 sections, distance record sections (Z traces ordered by hypocentral distance, P/S picks
 overlaid against the depth-averaged moveout), the dt.cc relocation map, the
-polarity-and-S/P-overlay beachball gallery, fault-frame sections, an interactive 3-D view,
+first-motion-polarity beachball gallery, fault-frame sections, an interactive 3-D view,
 and a polarity-quality panel. See `examples/chungju/README.md` (TODO) for the per-stage
 walkthrough.
 
@@ -220,7 +220,8 @@ conda env (PyTorch cu128).
 These figures all come straight out of `03_results_chungju.ipynb` (no manual editing) — the full
 catalog walkthrough is at [examples/chungju/README.md](examples/chungju/README.md).
 
-**Per-event focal mechanisms with polarity + S/P overlays (v1.0.0):**
+**Per-event focal mechanisms with first-motion polarities** (figure from v1.0.0, when S/P ratios were still
+included; off by default since v1.19.0):
 
 ![Chungju beachball gallery with polarity + S-P overlays](examples/chungju/figures/04_beachball_gallery.png)
 

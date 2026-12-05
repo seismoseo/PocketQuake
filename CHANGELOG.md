@@ -3,7 +3,18 @@
 Versioning follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`).
 The single source of truth is `pocketquake.__version__`; `pyproject.toml` reads it via setuptools dynamic.
 
-## Unreleased
+## 1.19.0 — 2026-12-05
+
+**Changed** (`external/korea-cluster-relocation` → 2df962e)
+- **Focal mechanisms use first-motion polarities only by default.** SKHASH also received S/P
+  amplitude ratios built from the PhaseNet+ (EQNet) pick amplitudes, but each amplitude is the peak
+  of a window that runs 10 s past the pick and is not cut at the S arrival: for S-P under 10 s the
+  "P amplitude" is the S peak, so the ratio was 1 by construction. Those ratios pulled solutions
+  away from the polarities and inflated the quality grades (at Yeoncheon, 43 A/B solutions became
+  19 polarity-only). `fm_use_sp_ratio` now defaults to False; set it True only with amplitudes
+  measured in separate P and S windows. Mechanisms of new runs change; locations do not. The
+  beachball gallery draws the S/P circles only when ratios are used.
+
 
 **Fixed** (focal mechanisms, found on the Redwood Valley 2026 sequence with PocketQuake-global)
 - **An event without a magnitude no longer stops SKHASH for every event.** SKHASH refuses its whole

@@ -8,8 +8,8 @@ md(r"""# Cluster results — locations and focal mechanisms
 A single, cluster-parameterized notebook to view a cluster's **located catalog** and its
 **focal mechanisms together**. Set the params below and run top to bottom.
 
-Focal mechanisms require a **phasenet_plus** run (the PhaseNet+ picker emits first-motion polarity
-+ S/P amplitude that SKHASH needs); point `RUN_SUFFIX` at that run's output tree. Locations alone
+Focal mechanisms require a **phasenet_plus** run (the PhaseNet+ picker emits the first-motion
+polarities that SKHASH needs); point `RUN_SUFFIX` at that run's output tree. Locations alone
 work for any picker.""")
 
 co(r"""%matplotlib inline
@@ -268,16 +268,16 @@ if not _FM_OK:
 else:
     display(tbl)
     viz.map_mechanisms(cfg, VELMODEL); plt.show()""")
-md("""### Per-event beachball gallery (polarities + S/P amplitude ratios)
+md("""### Per-event beachball gallery (first-motion polarities)
 
 `viz.plot_custom_beachball` overlays SKHASH's per-station inversion data on the obspy beach
 rendering — **filled red triangles** are upward first-motion picks (compressional, should land
 in the gray quadrants), **blue triangles** are downward (dilatational, white quadrants), with
-marker size ∝ polarity weight `|p_polarity|`. The small offset **circles** are coloured by
-log₁₀ of the S/P amplitude ratio (viridis, clipped to ±2). The visible mismatches are the
+marker size ∝ polarity weight `|p_polarity|`. Small offset **circles** (log₁₀ of the S/P amplitude
+ratio) appear only in runs with `fm_use_sp_ratio=True`, off by default since v1.19.0. The visible mismatches are the
 polarity-misfit % SKHASH reports in the table above; a clean fit (low misfit) shows almost all
 triangles on the model-predicted side of the nodal planes.""")
-co(r"""# per-event beachball gallery (polarity + S/P overlays via viz.plot_custom_beachball)
+co(r"""# per-event beachball gallery (first-motion polarities via viz.plot_custom_beachball)
 if not _FM_OK:
     print("(no mechanisms.csv — skipping beachball gallery)")
 else:
@@ -293,7 +293,7 @@ else:
          ax.axis("off")
      for ax, eid in zip(axes.ravel(), ids):
          viz.plot_custom_beachball(cfg, eid, velmodel=VELMODEL, ax=ax)
-     fig.suptitle(f"{cfg.region} — focal mechanisms with polarity + S/P overlays",
+     fig.suptitle(f"{cfg.region} — focal mechanisms with first-motion polarities",
                   fontsize=12, y=1.0)
      plt.tight_layout(); plt.show()
  else:
@@ -398,9 +398,9 @@ md(r"""## 8. Interpretation
 - **Quality A/B** = well-constrained ("fairly high confidence"); C/D are under-constrained and shown
   for context only. SKHASH grades on polarity misfit, station-distribution ratio, azimuthal/takeoff
   gaps, and mechanism probability.
-- **Polarity** (vertical first motion) is the robust signal; the vertical-component **S/P ratio** is a
-  secondary enhancement (`cfg.fm_use_sp_ratio`). Re-run with `fm_use_sp_ratio=False` for a
-  polarity-only comparison.
+- **Polarity** (vertical first motion) is the signal SKHASH inverts. **S/P amplitude ratios** are off
+  by default (`cfg.fm_use_sp_ratio=False` since v1.19.0): PhaseNet+'s amplitude windows run 10 s
+  past the P pick, so for S-P under 10 s the ratio was 1 by construction.
 - Consistent beachballs across events indicate a coherent source process on a common fault geometry.
 - **Fault frame vs mechanism.** The section orientation is the relocation cloud's own best-fit plane,
   and the focal mechanism is overlaid for comparison. When the two agree (e.g. Gwangyang, where the
